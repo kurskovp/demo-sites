@@ -1,0 +1,64 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Оттиск — печать листовок</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1320px;padding:0 5%;background:#ffffff;color:#181720;font:18px/1.45 Arial,sans-serif}nav,footer{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:2px solid}nav b{font:bold 28px Arial;letter-spacing:-2px}small,footer{font:13px monospace}section,header{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:55px 0;border-bottom:2px solid}h1,h2{font-size:clamp(47px,6.6vw,94px);line-height:.96;letter-spacing:-.06em;margin:28px 0}h2{font-size:clamp(36px,4vw,62px)}a,button{display:inline-block;background:#2826b9;color:white;border:0;text-decoration:none;padding:15px 20px;font:bold 16px Arial;cursor:pointer;border-radius:6px}a:hover,button:hover{background:#121146}header{align-items:center}svg{width:100%;display:block}label{display:block;font-weight:bold;margin:15px 0}input,select{width:100%;background:white;padding:13px;font:18px Arial;border:1px solid #999;border-radius:5px;margin-top:6px}aside{background:#191946;color:white;padding:8%;align-self:center}strong{font-size:clamp(40px,5vw,76px);color:#e4ff52}aside button{background:#e4ff52;color:#131330}aside button:hover{background:white}#log{max-height:360px;overflow:auto}#log p{background:#f1f3fa;padding:16px;border-radius:12px;margin:6px 0 15px;white-space:pre-line}#log .user{background:#dedcfc;margin-left:12%}form{display:flex;gap:6px;margin-top:12px}form input{min-width:0;margin:0}.quick button{padding:9px;font-size:14px;margin:3px 0}dialog{border:none;max-width:min(90%,500px);padding:30px}dialog::backdrop{background:#1119}#summary{white-space:pre-line}footer{gap:20px}@media(max-width:720px){section,header{grid-template-columns:1fr;gap:24px;padding:30px 0}nav small{display:none}nav b{font-size:22px}nav a{font-size:14px}form button{padding:10px}}
+</style>
+<nav><b>✳ ОТТИСК</b><small>ДЕМО / ЦИФРОВАЯ ТИПОГРАФИЯ</small><a href="#help">Консультация ↘</a></nav>
+<header><div><small>01 / ЦВЕТНАЯ ПЕЧАТЬ</small><h1>Листовки<br>за один<br>день.</h1><p>Для выставки, открытия или акции. Выберите тираж и сравните обычную печать со срочной.</p><a href="#calc">Рассчитать тираж ↓</a></div>
+<svg viewBox="0 0 550 530" role="img" aria-label="Образцы печатных афиш"><rect width="550" height="530" fill="#ffffff"/><g transform="rotate(-13 255 265)"><rect x="76" y="58" width="300" height="400" fill="#ff6036"/><path d="M76 230H376M76 280H376M76 330H376M76 380H376" stroke="#191946" stroke-width="24"/><text x="90" y="130" font-size="60" font-weight="bold">ФЕСТ</text></g><g transform="rotate(10 305 270)"><rect x="158" y="76" width="300" height="400" fill="#171526" opacity=".22"/><rect x="165" y="68" width="300" height="400" fill="#2826b9"/><g fill="#e4ff52">
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(0 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(15 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(30 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(45 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(60 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(75 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(90 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(105 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(120 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(135 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(150 315 295)"/>
+<ellipse cx="315" cy="295" rx="22" ry="138" transform="rotate(165 315 295)"/>
+</g><circle cx="315" cy="295" r="44" fill="#2826b9"/><text x="180" y="142" fill="white" font-size="68" font-weight="bold">ВОЛНА</text><text x="185" y="452" fill="white" font-size="16">МУЗЫКА   /   ПАРК   /   18 ИЮЛЯ</text></g></svg></header>
+<section id="calc"><div><small>02 / КАЛЬКУЛЯТОР</small><h2>Ваш тираж</h2>
+<label>Формат<select id="fmt"><option value="5">А5 · 148 × 210 мм</option><option value="6">А6 · 105 × 148 мм</option><option value="4">А4 · 210 × 297 мм</option></select></label>
+<label>Количество от 50 до 10 000<input id="qty" type="number" min="50" max="10000" required value="500"></label>
+<label>Цветная печать<select id="sides"><option value="2">С двух сторон</option><option value="1">С одной стороны</option></select></label>
+<label>Срок<select id="speed"><option value="2">2 рабочих дня</option><option value="1">1 рабочий день (+15%)</option></select></label></div>
+<aside><small>ПРЕДВАРИТЕЛЬНАЯ СТОИМОСТЬ</small><p id="details"></p><strong id="total" aria-live="polite"></strong><p id="alt"></p><p>Бумага 130 г/м², готовый макет, самовывоз. Срок требует подтверждения.</p><button id="order">Собрать заявку →</button></aside></section>
+<section id="help"><div><small>03 / ИИ-АГЕНТ · ДЕМО</small><h2>Спросите<br>о печати</h2><p>Попробуйте написать «700 листовок А5 на завтра». Параметры изменятся в калькуляторе.</p><small>Локальный подбор темы по примерам. Ответы по шаблонам. Данные остаются в браузере.</small></div><div>
+<div id="log" aria-live="polite"><p>Здравствуйте! Какой тираж вам нужен? Подскажу цену, срок и требования к макету.</p></div>
+<div class="quick"><button>Сколько стоит?</button> <button>За один день</button> <button>Макет</button> <button>Самовывоз</button></div>
+<form><input aria-label="Ваш вопрос" required maxlength="200" placeholder="Напишите вопрос"><button>Спросить</button></form></div></section>
+<footer>ОТТИСК / ДЕМОПРОЕКТ ПАВЛА КУРСКОВА <span>Цены условные. Заявки не отправляются.</span></footer>
+<dialog><h2>Заявка</h2><p id="summary"></p><p>Демо. Заказ никуда не отправлен.</p><button id="save">Скачать TXT</button> <button onclick="this.closest('dialog').close()">Закрыть</button></dialog>
+<script>
+const $=s=>document.querySelector(s), money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
+function quote(f,n,s,d){const base=n*({4:12,5:8,6:5}[f]-(s==1?2:0));return [base,Math.round(base*115)/100].map(money)}
+function calc(){
+if(!$('#qty').checkValidity()){$('#total').textContent='Проверьте тираж';$('#details').textContent=$('#alt').textContent='';return ''}
+let [f,n,s,d]=['fmt','qty','sides','speed'].map(x=>+$('#'+x).value),prices=quote(f,n,s,d)
+let info='А'+f+' · '+n+' шт. · '+(s==2?'двусторонняя':'односторонняя')+' печать', line='За 2 дня — '+prices[0]+'. За 1 день — '+prices[1]+'.'
+$('#details').textContent=info;$('#total').textContent=prices[2-d];$('#alt').textContent=line
+return info+'\n'+(d==1?'За 1 день':'За 2 дня')+' — '+prices[2-d]+'. Самовывоз.\n'+line}
+$('#calc').oninput=calc;calc()
+$('#order').onclick=()=>{let x=calc();if(!x)return $('#qty').reportValidity();$('#summary').textContent=x;$('dialog').showModal()}
+$('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Демо • '+$('#summary').textContent]));a.download='order.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const samples=['макет файл pdf подготовка вылеты требования дизайн','доставка адрес самовывоз забрать получение','формат размеры размер бумаги бумага','цена стоимость сколько стоит тираж рассчитать заказ печать срочно завтра листовки срок когда']
+function grams(s){return new Set(s.split(/\s+/).flatMap(w=>Array.from({length:Math.max(0,w.length-2)},(_,i)=>w.slice(i,i+3))))}
+const bank=samples.map(grams)
+function ask(x){
+let t=x.toLowerCase(),f=t.match(/[аa]\s*([456])(?!\d)/),n=t.replace(/[аa]\s*[456](?!\d)/g,'').match(/(?:^|\s)(\d{2,})(?!\d)/)
+if(f)$('#fmt').value=f[1]
+if(n)$('#qty').value=n[1]
+if(/сроч|завтра|один день|1 день/.test(t))$('#speed').value=1
+if(/обычн|2 дня|два дня/.test(t))$('#speed').value=2
+if(/односторон|одной сторон/.test(t))$('#sides').value=1
+if(/двусторон|двух сторон/.test(t))$('#sides').value=2
+let q=grams(t),scores=bank.map(b=>[...q].filter(a=>b.has(a)).length),k=scores.indexOf(Math.max(...scores)),v=calc()
+let answer=['Для демо нужен готовый PDF в размере печати с вылетами 3 мм.','В расчёт включён самовывоз. У демонстрационной типографии нет реального адреса.','А6 подходит для раздачи, А5 — для акций, А4 — для подробной программы. Бумага 130 г/м².',''][k]
+if(!v)answer='Введите целое число от 50 до 10 000 в калькуляторе.'
+else if(n||f||k==3&&scores[k]>0)answer+=(answer?'\n':'')+v+'\nСрок подтвердит менеджер.'
+else if(scores[k]<2)answer='Уточните вопрос о цене, формате, макете или самовывозе.'
+for(let a of [x,answer]){let p=document.createElement('p');p.textContent=a;if(a===x)p.className='user';$('#log').append(p)}$('#log').scrollTop=$('#log').scrollHeight}
+$('form').onsubmit=e=>{e.preventDefault();ask($('form input').value);e.target.reset()}
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>ask(b.textContent))
+</script></html>
