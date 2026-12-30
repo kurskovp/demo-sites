@@ -9,13 +9,21 @@
 .version{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:min(1160px,93%);margin:14px auto 0}.version strong{display:flex;align-items:center;gap:10px;color:#764411}.version strong:before{content:'';width:11px;height:11px;border-radius:50%;background:#c47b20}.version button{background:transparent;border:0;text-decoration:underline;text-underline-offset:5px;padding:8px 0;min-height:44px;text-align:left}.hero{margin-top:12px}.about .intro{padding:16px;background:#fff2d6;border-radius:10px}.about h3{margin-top:28px}.about details{border-top:1px solid #d8d1c0;padding:4px 0}.about summary{cursor:pointer;padding:13px 0;font-weight:bold;color:#104447}.about summary::marker{color:#995e19}.about details p{margin:0 0 16px}.about button{margin-top:18px}.about summary:focus-visible{outline:3px solid #df9228}.modal:has(.about){max-width:780px}.modal h2{flex:1;min-width:0}
 @media(max-width:720px){.version{gap:0}.version button{font-size:.96rem}.about .intro{padding:12px}.hero{margin-top:4px}}
 </style>
-<body><header><div class=wrap><div class="brand row"><span aria-hidden="true">🦊</span> Мой издатель</div><button id=size onclick="resizeText()">Аа &nbsp; Крупнее</button><button onclick="help()">Как работать</button></div></header><div class="version noprint"><strong>Версия для тестирования</strong><button onclick="features()">Что будет в полной версии <span aria-hidden="true">→</span></button></div>
+<style id=pressStyle></style><style>
+.route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.lead{grid-column:1/-1}.pair{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px;position:relative}
+.pair button:first-child{text-align:left;justify-content:flex-start;overflow-wrap:anywhere}.pair .hint{padding:0;min-width:44px;background:#fff2cf;color:#234843;font-weight:bold}
+.pair span{display:none;position:absolute;bottom:100%;right:0;width:min(100%,360px);padding:14px;background:#163e40;color:white;border-radius:12px;z-index:5;pointer-events:none;font-size:18px;line-height:1.45}
+.hint:hover+span,.hint:focus-visible+span{display:block}
+#spec,#summary{min-height:110px;height:120px}.stack button{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:850px){.route{grid-template-columns:1fr}.route button{font-size:17px;padding:10px 6px}}
+</style><body><header><div class=wrap><div class="brand row"><span aria-hidden="true">🦊</span> Мой издатель</div><button id=size onclick="resizeText()">Аа &nbsp; Крупнее</button><button onclick="help()">Как работать</button></div></header><div class="version noprint"><strong>Версия для тестирования</strong><button onclick="features()">Что будет в полной версии <span aria-hidden="true">→</span></button></div>
 <template id="featureText">
 <div class="about">
 <p class="intro"><b>Сейчас вы работаете в тестовой версии.</b> Можно загрузить TXT или Word (DOCX), набрать текст, проверить пробелы, повторы, кавычки и тире, добавить обложку и фотографии с подписями. Книгу можно прочитать, распечатать, сохранить в PDF через печать или скачать в HTML. Текст доступен в TXT.</p>
 <p>Рукописи остаются в этом браузере. Скачайте копию перед сменой устройства. Внешний ИИ в этой версии отключён.</p>
-<h3>Что планируем для авторов</h3>
-<p>В полную веб-версию мы планируем перенести возможности «Моего издателя» из Telegram. Вот как будет устроена работа над книгой.</p>
+<h3>Персональная версия для автора</h3>
+<p>Для каждого автора настраиваем сайт и помощника в Telegram. Автор платит один раз за готовый продукт. Ежемесячное сопровождение можно подключить отдельно. Вот как будет устроена работа над книгой.</p>
 <details open><summary>Личная библиотека</summary>
 <p>У каждой рукописи будет своя рабочая страница. Можно будет переключаться между книгами, продолжать с текущей версии, менять название, указывать имя или псевдоним. Убранную в корзину рукопись можно будет восстановить.</p>
 <p>В личном кабинете проекты и правки будут храниться на сервере. После возобновления доступа вы сможете вернуться к своим текстам.</p></details>
@@ -94,22 +102,67 @@ function show(title,html){oldFocus=document.activeElement;box.hidden=false;modal
 function closeBox(){box.hidden=true;document.body.style.overflow='';if(oldFocus&&oldFocus.isConnected)oldFocus.focus()}
 document.addEventListener('keydown',e=>{if(!box.hidden){if(e.key==='Escape')closeBox();if(e.key==='Tab'){let a=modal.querySelectorAll('button,input,summary,select');if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus()}}}else if((e.ctrlKey||e.metaKey)&&e.key==='s'&&cur){e.preventDefault();getFile('txt')}})
 function features(){show('Полная версия', $('featureText').innerHTML)}
-function help(){show('Как работать',`<ol><li>Для знакомства нажмите «Открыть пример». Для своего текста выберите «Новая рукопись» или «Загрузить файл» (TXT, DOCX).</li><li>Введите название, имя автора и текст. В разделе «Обложка и рисунки» можно добавить фотографии. Между абзацами оставьте пустую строку. В разделе «Проверить текст» выберите нужные исправления. Можно вернуть исходный текст.</li><li>Нажмите «Читать книгу», чтобы увидеть оформление, затем «Скачать». PDF подходит для печати, HTML для чтения, TXT для дальнейшей работы.</li></ol><p>Кнопка «Аа» меняет размер текста на экране. Для TXT используйте кодировку UTF-8. Из Word переносится основной текст без картинок и оформления.</p><p>Работа идёт на устройстве, без регистрации и связи с Telegram. После перемещения файла, очистки браузера или выхода из приватного режима библиотека может исчезнуть. Скачивайте свои рукописи.</p><button class=primary onclick="closeBox()">Понятно</button>`)}
+function help(){show('Как работать','<ol><li>Откройте пример или создайте рукопись. Можно загрузить TXT или DOCX.</li><li>Выберите «Проведи меня от начала до конца» или откройте нужный раздел. Кнопка «?» рядом с ним покажет подсказку.</li><li>В демо проверка и работа с изображениями выполняются в браузере. Внешний ИИ отключён. Проекты с Telegram не синхронизируются.</li><li>В разделе «Формирование PDF» откройте печать и выберите «Сохранить как PDF».</li></ol>')}
 const title=b=>b.title.trim()||'Без названия';
 function start(view,name){screen=view;document.title=name+' · Мой издатель';window.scrollTo(0,0);foot()}
-function home(){if(cur&&!saved&&!confirm('Браузер не сохраняет изменения после закрытия. Вы уже скачали копию?'))return;cur=null;start('home','Библиотека');app.innerHTML=`<section class=hero>${scene}<h1>Моя библиотека</h1><p>Открытое демо. Попробуйте рассказ «Лето у реки» без личных текстов и фото.</p><div class=actions><button class=primary onclick="create()">${icon('add')}Новая рукопись</button><button onclick="$('file').click()">${icon('file')}Загрузить файл</button></div></section><div class="row between"><h2>Мои рукописи</h2>${books.some(b=>b.demo)?'':'<button onclick="books.push(example());save();home()">Вернуть пример</button>'}</div>`+books.map((b,i)=>`<section class=card><div class=cover aria-hidden=true><span>${esc(title(b))}</span>${scene.replaceAll('pine','tree'+i).replaceAll('sky','air'+i).replaceAll('lake','water'+i)}</div><div class=info><div class=tag>${b.demo?'Пример для знакомства':esc(b.author||'Рукопись')}</div><h3>${esc(title(b))}</h3><p>${esc(b.body.trim().slice(0,150))}${b.body.trim().length>150?'…':''}</p></div><div class=stack><button class=primary onclick="openAt(${i})">${icon('pen')}${b.demo?'Открыть пример':'Продолжить'}</button><button onclick="openAt(${i},true)">${icon('read')}Читать книгу</button></div></section>`).join('')}
+function home(){if(cur&&!saved&&!confirm('Браузер не сохраняет изменения после закрытия. Вы уже скачали копию?'))return;cur=null;start('home','Библиотека');app.innerHTML=`<section class=hero>${scene}<h1>Моя библиотека</h1><p>Открытое демо. Попробуйте рассказ «Лето у реки» без личных текстов и фото.</p><div class=actions><button class=primary onclick="create()">${icon('add')}Новая рукопись</button><button onclick="$('file').click()">${icon('file')}Загрузить файл</button></div></section><div class="row between"><h2>Мои рукописи</h2>${books.some(b=>b.bin)?'<button onclick="bin()">Корзина</button>':''}${books.some(b=>b.demo)?'':'<button onclick="books.push(example());save();home()">Вернуть пример</button>'}</div>`+books.map((b,i)=>b.bin?'':`<section class=card><div class=cover aria-hidden=true><span>${esc(title(b))}</span>${scene.replaceAll('pine','tree'+i).replaceAll('sky','air'+i).replaceAll('lake','water'+i)}</div><div class=info><div class=tag>${b.demo?'Пример для знакомства':esc(b.author||'Рукопись')}</div><h3>${esc(title(b))}</h3><p>${esc(b.body.trim().slice(0,150))}${b.body.trim().length>150?'…':''}</p></div><div class=stack><button class=primary onclick="openAt(${i})">${icon('pen')}${b.demo?'Открыть пример':'Продолжить'}</button><button onclick="openAt(${i},true)">${icon('read')}Читать книгу</button></div></section>`).join('')}
 function openAt(i,read=false){cur=books[i];undo=null;read?preview():edit()}
 function create(t='',b=''){books.unshift({title:t,author:'',body:b,original:b});save();openAt(0);$('name').focus()}
 const back='<button class=link onclick="home()">'+icon('back')+'В библиотеку</button>',download='<button class=primary onclick="formats()">'+icon('get')+'Скачать</button>';
-function edit(){start('edit',title(cur));app.innerHTML=`<div class="row tools between">${back}<span class=muted id=state></span></div><section class=panel><div class=fields><label>Название книги<input id=name maxlength=150 placeholder="Например, Мои воспоминания"></label><label>Автор<input id=author maxlength=100 placeholder="Имя и фамилия"></label></div><div class="row between"><label for=body>Текст рукописи</label><span class="muted small" id=counter></span></div><textarea id=body spellcheck=true placeholder="Напишите или вставьте сюда текст…"></textarea><div class=actions><button class=sun onclick="checkText()">${icon('check')}Проверить текст</button><button onclick="artMenu()">Обложка и рисунки</button><button onclick="preview()">${icon('read')}Читать книгу</button>${download}</div></section><div class="row between"><div class=row>${undo!==null?'<button onclick="restoreUndo()">Отменить правки</button>':''}<button class=link onclick="original()">Исходный текст</button></div><button class=link onclick="removeBook()">Убрать из библиотеки</button></div>`;
+const sections=[
+['ИИ-редактор','В веб-демо доступна локальная проверка пробелов, тире, кавычек и повторов. Для анализа сюжета и вопросов к автору используйте ИИ-редактор в Telegram.'],
+['Обложка','Выберите фотографию или готовый пейзаж. На титуле появятся название книги и имя автора.'],
+['Иллюстрации по сценарию','Выберите место в рассказе и добавьте рисунок с подписью. Для каждой сцены можно выбрать своё изображение. Генерация ИИ доступна в Telegram.'],
+['Вёрстка и печать','Укажите требования типографии или выберите готовый формат. Сверьте результат в окне печати.'],
+['Управление книгой','Измените название, укажите автора, сохраните аннотацию или переместите книгу в корзину.'],
+['Формирование PDF','Проверьте иллюстрации и текст в режиме чтения. В окне печати выберите «Сохранить как PDF». Доступны также HTML и TXT.']]
+function routeMenu(){
+ return '<section class="route tools"><button class="primary lead" onclick="stage(cur.step||0,true)">'+(cur.step?'Продолжить · шаг '+(cur.step+1)+' из 6':'Проведи меня от начала до конца')+'</button>'+sections.map(([n,d],i)=>'<div class=pair><button onclick="stage('+i+')">'+(i+1)+' · '+n+'</button><button class=hint aria-label="Справка — '+n+'" onclick="explain('+i+')">?</button><span role=tooltip>'+d+'</span></div>').join('')+'</section>'
+}
+function explain(i){show(sections[i][0],'<p>'+sections[i][1]+'</p><button class=primary onclick="stage('+i+')">Открыть раздел</button>')}
+function act(label,js){return '<button onclick="'+js+'">'+label+'</button>'}
+function stage(i,guide=false){
+ if(!Number.isInteger(i)||!sections[i])return
+ if(guide){cur.step=i;save();document.querySelector(".lead").textContent="Продолжить · шаг "+(i+1)+" из 6"}
+ let content=''
+ if(i===0)content=act('Проверить текст','closeBox();checkText()')+act('Исходный текст','closeBox();original()')
+ if(i===1)content=act('Выбрать обложку','chooseArt(0)')+act('Посмотреть рисунки','artMenu()')
+ if(i===2){
+ let ps=paragraphs(),choices=ps.map((x,j)=>[j,x]).filter(([j,x])=>/^#{1,4} |^(Глава|Часть|Раздел)\s/i.test(x)||(/^[А-ЯЁ][^.:;,…]{1,48}[!?]?$/.test(x.trim())&&x.trim().split(/\s+/).length<=7))
+ if(choices.length<2)choices=ps.map((x,j)=>[j,x]).filter(([j])=>j%Math.max(1,Math.ceil(ps.length/12))===0)
+ content=act('Все рисунки и подписи','artMenu()')+(cur.body.trim()?choices.slice(0,40).map(([j,x])=>act('После абзаца '+(j+1)+' · '+esc(x.slice(0,46)),'chooseArt('+(j+1)+')')).join(''):'<p>Сначала добавьте текст.</p>')}
+ if(i===3)content='<b>Есть требования типографии?</b>'+act('Да, указать требования','pressOptions(true)')+act('Нет, выбрать А5 и шрифт с засечками','preset()')+act('Настроить самостоятельно','pressOptions(false)')
+ if(i===4)content='<label>Название<input id=nt maxlength=150></label><label>Автор<input id=at maxlength=100></label><label>Аннотация<textarea id=summary maxlength=1500></textarea></label>'+act('Сохранить','metadata()')+act('В корзину','removeBook()')
+ if(i===5)content=act('Посмотреть книгу','closeBox();preview()')+act('Сохранить PDF, HTML или TXT','closeBox();formats()')+(cur.spec?'<p>Сверьте с требованиями типографии</p><p>'+esc(cur.spec)+'</p>':'')
+ let nav=guide?'<div class=actions>'+(i?act('← Назад','stage('+(i-1)+',true)'):'')+(i<5?act('Дальше →','stage('+(i+1)+',true)'):act('Завершить','cur.step=0;save();closeBox();edit()'))+'</div>':''
+ show((guide?'Шаг '+(i+1)+' из 6 · ':'')+sections[i][0],'<p>'+sections[i][1]+'</p>'+nav+'<div class=stack>'+content+'</div>')
+ if(i===4){$('nt').value=cur.title;$('at').value=cur.author;$('summary').value=cur.summary||''}
+}
+function metadata(){Object.assign(cur,{title:$('nt').value,author:$('at').value,summary:$('summary').value});save();closeBox();edit()}
+function preset(){Object.assign(cur,{paper:'A5',face:'serif',margin:15});save();closeBox();toast('А5 · шрифт с засечками · поля 15 мм')}
+function pressOptions(spec){
+ show('Параметры печати','<div class=stack><label>Формат<select id=paper><option>A5</option><option>A4</option><option>Телефон</option></select></label><label>Шрифт<select id=face><option value=serif>С засечками</option><option value=sans>Без засечек</option></select></label><label>Поля в мм<input id=mm type=number min=5 max=35></label><label>Памятка для ручной сверки<textarea maxlength=900 id=spec></textarea></label><p>Проверьте формат, поля и масштаб в окне печати. Требования из памятки автоматически не применяются.</p>'+act('Сохранить параметры','setPress()')+'</div>')
+ $('paper').value=cur.paper||'A5';$('face').value=cur.face||'serif';$('mm').value=cur.margin||15;$('spec').value=cur.spec||'';if(spec)$('spec').focus()
+}
+function setPress(){
+ if(!$('mm').value||!$('mm').reportValidity())return
+ Object.assign(cur,{paper:$('paper').value,face:$('face').value,margin:Number($('mm').value),spec:$('spec').value});save();closeBox();toast('Параметры сохранены для этой книги')
+}
+function pageStyle(){
+ let size=cur.paper==='A4'?'A4':cur.paper==='Телефон'?'148mm 265mm':'A5'
+ $('pressStyle').textContent='@page{size:'+size+';margin:'+Math.min(35,Math.max(5,Number(cur.margin)||15))+'mm} .paper,.paper p{font-family:'+(cur.face==='sans'?'Arial,sans-serif':'Georgia,serif')+'}'
+}
+function bin(){show('Корзина','<div class=stack>'+books.map((b,i)=>b.bin?act('Восстановить · '+esc(title(b)),'books['+i+'].bin=false;save();closeBox();home()'):'').join('')+'</div>')}
+
+function edit(){start('edit',title(cur));app.innerHTML=`<div class="row tools between">${back}<span class=muted id=state></span></div><section class=panel><div class=fields><label>Название книги<input id=name maxlength=150 placeholder="Например, Мои воспоминания"></label><label>Автор<input id=author maxlength=100 placeholder="Имя и фамилия"></label></div>${routeMenu()}<div class="row between"><label for=body>Текст рукописи</label><span class="muted small" id=counter></span></div><textarea id=body spellcheck=true placeholder="Напишите или вставьте сюда текст…"></textarea><div class=actions><button onclick="preview()">Читать книгу</button>${download}</div></section><div class="row between"><div class=row>${undo!==null?'<button onclick="restoreUndo()">Отменить правки</button>':''}<button class=link onclick="original()">Исходный текст</button></div><button class=link onclick="removeBook()">Убрать из библиотеки</button></div>`;
 for(let [id,k] of [['name','title'],['author','author'],['body','body']]){let el=$(id);el.value=cur[k];el.oninput=()=>{cur[k]=el.value;count();save()}}
 count();save()}
 function count(){$('counter').textContent=(cur.body.match(/\S+/g)||[]).length+' слов · '+cur.body.length+' знаков'}
 function original(){if(!cur.original)return toast('Исходная копия появится перед первой автоматической правкой.');show('Исходный текст','<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(cur.original)+'</p><div class=actions><button onclick="getFile(\'orig\')">Скачать TXT</button><button onclick="undo=cur.body;cur.body=cur.original;closeBox();edit()">Вернуть этот текст</button></div>')}
 function restoreUndo(){cur.body=undo;undo=null;edit()}
-function removeBook(){show('Убрать рукопись?',`<p>«${esc(title(cur))}» исчезнет из библиотеки этого браузера. Сначала скачайте нужные версии.</p><div class=actions><button class=primary onclick="closeBox()">Оставить</button><button onclick="books.splice(books.indexOf(cur),1);save();closeBox();home()">Убрать рукопись</button></div>`)}
+function removeBook(){show('Убрать рукопись?',`<p>«${esc(title(cur))}» переместится в корзину. Книгу можно восстановить.</p><div class=actions><button class=primary onclick="closeBox()">Оставить</button><button onclick="cur.bin=true;save();closeBox();home()">Убрать рукопись</button></div>`)}
 function ready(){if(cur.body.trim())return true;toast('Сначала добавьте текст рукописи.');return false}
-function preview(){if(!ready()){if(screen==='home')edit();return}start('read',title(cur));app.innerHTML=`<div class="row tools between">${back}<button onclick="edit()">${icon('pen')}Редактировать</button><button onclick="printBook()">Печать</button>${download}</div><article class=paper>${article()}</article><div class="actions tools"><button onclick="edit()">Вернуться к тексту</button>${download}</div>`}
+function preview(){if(!ready()){if(screen==='home')edit();return}pageStyle();start('read',title(cur));app.innerHTML=`<div class="row tools between">${back}<button onclick="edit()">${icon('pen')}Редактировать</button><button onclick="printBook()">Печать</button>${download}</div><article class=paper>${article()}</article><div class="actions tools"><button onclick="edit()">Вернуться к тексту</button>${download}</div>`}
 const paragraphs=()=>cur.body.split(/\n\s*\n/);
 function picture(a){if(!Number.isSafeInteger(a.id)||!(a.src==='river'||/^data:image\/jpeg;base64,[a-zA-Z0-9+\/=]+$/.test(a.src)))return '';return a.src==='river'?scene.replaceAll('pine','tree'+a.id).replaceAll('sky','air'+a.id).replaceAll('lake','water'+a.id):'<img alt="'+esc(a.caption||'Иллюстрация')+'" src="'+esc(a.src)+'">'}
 function article(){
