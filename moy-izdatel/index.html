@@ -65,7 +65,7 @@ h2,h3{letter-spacing:-.02em}
 .hero:before{background-image:linear-gradient(90deg,#082f35,transparent 25%),linear-gradient(0deg,#082f35,transparent 24%,transparent 76%,#082f35),var(--illustration);background-size:100% 100%,100% 100%,100% auto}
 }
 @media screen and (max-width:760px){.hero:before{mask-image:none;background-image:linear-gradient(transparent 84%,#082f35),var(--illustration)}}
-</style><body><header><div class=wrap><div class="brand row"><span class=fox aria-hidden=true></span><div>Мой издатель<small>А что, если?..</small></div></div><button id=size onclick="resizeText()">Аа &nbsp; Крупнее</button><button onclick="help()">Как работать</button></div></header><div class="version noprint"><div class="demoNote"><strong>Ознакомительный режим</strong><p>Из-за ограничений тестовой версии ИИ не создаёт обложки и иллюстрации. Вы можете загрузить свои изображения.</p></div><button onclick="features()">Что будет в полной версии <span aria-hidden="true">→</span></button></div>
+#tr{display:grid;gap:14px;min-width:0}#tr textarea{width:100%;height:145px;min-height:110px;font:inherit;padding:12px}#tr select{display:block;width:100%;padding:10px;font:inherit;border:1px solid #9aab9e;border-radius:10px;background:white;color:#163e40}#tr label{min-width:0}#trInfo{font-size:.94rem;color:#305851}#tr button:disabled{opacity:.55}#tr .fields{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}</style><body><header><div class=wrap><div class="brand row"><span class=fox aria-hidden=true></span><div>Мой издатель<small>А что, если?..</small></div></div><button id=size onclick="resizeText()">Аа &nbsp; Крупнее</button><button onclick="help()">Как работать</button></div></header><div class="version noprint"><div class="demoNote"><strong>Ознакомительный режим</strong><p>Из-за ограничений тестовой версии ИИ не создаёт обложки и иллюстрации. Вы можете загрузить свои изображения.</p></div><button onclick="features()">Что будет в полной версии <span aria-hidden="true">→</span></button></div>
 <template id="featureText">
 <div class="about">
 <p class="intro"><b>«Мой издатель» работает в ознакомительном режиме. Создание обложек и иллюстраций с помощью ИИ в тестовой версии недоступно.</b> Можно загрузить TXT или Word (DOCX), набрать текст, проверить пробелы, повторы, кавычки и тире, добавить обложку и фотографии с подписями. Книгу можно прочитать, распечатать, сохранить в PDF через печать или скачать в HTML. Текст доступен в TXT.</p>
@@ -88,7 +88,7 @@ h2,h3{letter-spacing:-.02em}
 <p>Готовый PDF по книжному шаблону можно будет скачать прямо из проекта. Для чтения в браузере останется HTML, а для дальнейшей работы — два отдельных TXT с оригиналом и исправленным текстом.</p></details>
 <details><summary>Пробный доступ по приглашению</summary>
 <p>В Telegram гость по личной ссылке может один раз бесплатно оформить отрывок в PDF и по желанию оценить результат. Ссылку для гостевой пробы выдают на сутки.</p>
-<p>Для более долгого знакомства есть отдельный кабинет. Ссылку нужно активировать за сутки. После активации кабинет доступен семь дней и вмещает до десяти проектов по 5 000 знаков. Эти условия действуют в Telegram. В пробном кабинете внешний ИИ отключён.</p></details>
+<p>Для более долгого знакомства есть отдельный кабинет. Ссылку нужно активировать за сутки. После активации кабинет доступен семь дней и вмещает до десяти проектов по 5 000 знаков. Эти условия действуют в Telegram. В обычном кабинете внешний ИИ отключён. Специальное приглашение даёт два запуска перевода через OpenAI с подтверждением.</p></details>
 <details><summary>Возможности организатора</summary>
 <p>Организатор сможет просмотреть приветствие гостя, выдавать и отзывать личные приглашения, открывать и закрывать кабинеты без удаления рукописей, давать повторную попытку, приостанавливать и возобновлять гостевые пробы.</p>
 <p>В настройках можно будет задать объём отрывка и число проб в день, получать уведомления об активации кабинета и отправке PDF, видеть количество приглашений, активных гостей, выданных PDF и общие оценки.</p></details>
@@ -147,8 +147,8 @@ function foot(){$('foot').innerHTML='<div class=row>'+icon('lock')+'<span>'+(sav
 function save(){try{localStorage.setItem(key,JSON.stringify(books));saved=true}catch{saved=false}foot();if($('state'))$('state').textContent=saved?'Сохранено в браузере':'Скачайте копию перед выходом'}
 function toast(s){clearTimeout(timer);$('notice').textContent=s;timer=setTimeout(()=>$('notice').textContent='',3900)}
 function show(title,html){oldFocus=document.activeElement;box.hidden=false;modal.innerHTML='<div class="row between"><h2 id=heading>'+title+'</h2><button aria-label="Закрыть окно" onclick="closeBox()">✕</button></div>'+html;document.body.style.overflow='hidden';box.scrollTop=0;modal.querySelector('button').focus()}
-function closeBox(){box.hidden=true;document.body.style.overflow='';if(oldFocus&&oldFocus.isConnected)oldFocus.focus()}
-document.addEventListener('keydown',e=>{if(!box.hidden){if(e.key==='Escape')closeBox();if(e.key==='Tab'){let a=modal.querySelectorAll('button,input,summary,select');if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus()}}}else if((e.ctrlKey||e.metaKey)&&e.key==='s'&&cur){e.preventDefault();getFile('txt')}})
+function closeBox(){endTranslation();box.hidden=true;document.body.style.overflow='';if(oldFocus&&oldFocus.isConnected)oldFocus.focus()}
+document.addEventListener('keydown',e=>{if(!box.hidden){if(e.key==='Escape')closeBox();if(e.key==='Tab'){let a=modal.querySelectorAll('button,input,summary,select,textarea');if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus()}}}else if((e.ctrlKey||e.metaKey)&&e.key==='s'&&cur){e.preventDefault();getFile('txt')}})
 function features(){show('Полная версия', $('featureText').innerHTML)}
 function help(){show('Как работать','<ol><li>Откройте пример или создайте рукопись. Можно загрузить TXT или DOCX.</li><li>Выберите «Проведи меня от начала до конца» или откройте нужный раздел. Кнопка «?» рядом с ним покажет подсказку.</li><li>В демо проверка и работа с изображениями выполняются в браузере. Внешний ИИ отключён. Проекты с Telegram не синхронизируются.</li><li>В разделе «Формирование PDF» откройте печать и выберите «Сохранить как PDF».</li></ol>')}
 const title=b=>b.title.trim()||'Без названия';
@@ -206,7 +206,7 @@ function pageStyle(){
 }
 function bin(){show('Корзина','<div class=stack>'+books.map((b,i)=>b.bin?act('Восстановить · '+esc(title(b)),'books['+i+'].bin=false;save();closeBox();home()'):'').join('')+'</div>')}
 
-function edit(){start('edit',title(cur));app.innerHTML=`<div class="row tools between">${back}<span class=muted id=state></span></div><section class=panel><div class=fields><label>Название книги<input id=name maxlength=150 placeholder="Например, Мои воспоминания"></label><label>Автор<input id=author maxlength=100 placeholder="Имя и фамилия"></label></div>${routeMenu()}<div class="row between"><label for=body>Текст рукописи</label><span class="muted small" id=counter></span></div><textarea id=body spellcheck=true placeholder="Напишите или вставьте сюда текст…"></textarea><div class=actions><button onclick="preview()">Читать книгу</button>${download}</div></section><div class="row between"><div class=row>${undo!==null?'<button onclick="restoreUndo()">Отменить правки</button>':''}<button class=link onclick="original()">Исходный текст</button></div><button class=link onclick="removeBook()">Убрать из библиотеки</button></div>`;
+function edit(){start('edit',title(cur));app.innerHTML=`<div class="row tools between">${back}<span class=muted id=state></span></div><section class=panel><div class=fields><label>Название книги<input id=name maxlength=150 placeholder="Например, Мои воспоминания"></label><label>Автор<input id=author maxlength=100 placeholder="Имя и фамилия"></label></div>${routeMenu()}<div class="actions tools"><button onclick="translationBox()">🌍 ${cur.translation?"Перевести обратно или на другой язык":"Перевод рукописи"}</button></div><div class="row between"><label for=body>Текст рукописи</label><span class="muted small" id=counter></span></div><textarea id=body spellcheck=true placeholder="Напишите или вставьте сюда текст…"></textarea><div class=actions><button onclick="preview()">Читать книгу</button>${download}</div></section><div class="row between"><div class=row>${undo!==null?'<button onclick="restoreUndo()">Отменить правки</button>':''}<button class=link onclick="original()">Исходный текст</button></div><button class=link onclick="removeBook()">Убрать из библиотеки</button></div>`;
 for(let [id,k] of [['name','title'],['author','author'],['body','body']]){let el=$(id);el.value=cur[k];el.oninput=()=>{cur[k]=el.value;count();save()}}
 count();save()}
 function count(){$('counter').textContent=(cur.body.match(/\S+/g)||[]).length+' слов · '+cur.body.length+' знаков'}
@@ -306,5 +306,76 @@ $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value
  try{let buf=await f.arrayBuffer(),t=/\.txt$/i.test(f.name)?new TextDecoder('utf-8',{fatal:true}).decode(buf):await word(buf);t=t.replace(/\r\n?/g,'\n');if(!t.trim()||t.includes('\0'))throw Error();if(t.length>200000)return toast('Для этой версии разделите текст на части до 200 000 знаков.');let m=t.match(/^# +([^\n]{1,150})\n+/);create(m?m[1]:f.name.replace(/\.[^.]+$/,''),m?t.slice(m[0].length):t);toast('Рукопись загружена. Проверьте заголовок и текст.')}
  catch{show('Файл не открылся','<p>Сохраните документ в Word как DOCX без пароля или TXT в кодировке UTF-8. Можно также скопировать текст в новую рукопись.</p>')}}
 window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue=''}})
+const languages={ru:'Русский',en:'Английский',de:'Немецкий',fr:'Французский',es:'Испанский',it:'Итальянский',pt:'Португальский',pl:'Польский',uk:'Украинский',tr:'Турецкий',zh:'Китайский',ja:'Японский',ko:'Корейский',kk:'Казахский',be:'Белорусский'};
+let trSession=null;
+function endTranslation(){
+ if(trSession){trSession.abort();trSession=null}
+}
+function translationBox(){
+ if(!ready())return;
+ const prev=cur.translation,from=prev?.to||'ru',to=prev?.from||'en';
+ const opts=code=>Object.entries(languages).map(([v,n])=>'<option value="'+v+'" '+(v===code?'selected':'')+'>'+n+'</option>').join('');
+ show('Перевод рукописи',`<div id=tr><p>Работаем с текстом. Исходная книга и рисунки останутся в библиотеке. Перевод сохранится отдельной копией без иллюстраций.</p>
+ <div class=fields><label>С языка<select id=trFrom>${opts(from)}</select></label><label>На язык<select id=trTo>${opts(to)}</select></label></div>
+ <div class=actions><button id=trStart class=primary>Перевести</button><button id=trSwap>⇄ Поменять языки</button></div>
+ <p role=status id=trInfo></p>
+ <label>Исходный текст<textarea readonly id=trOriginal dir=auto></textarea></label>
+ <button id=trCopy>Скопировать исходник</button><details><summary>Как перевести через Telegram?</summary><p>Для владельца и кабинетов с переводом. Скопируйте текст, откройте <a href="https://t.me/MoyIzdatel_bot" target="_blank" rel="noopener noreferrer">Лисёнка в Telegram</a> и отправьте его сами. В проекте нажмите «Перевод». Вернитесь сюда и вставьте результат. По ссылке текст не передаётся.</p></details>
+ <label>Перевод<textarea id=trResult dir=auto placeholder="Проверьте результат или вставьте готовый перевод"></textarea></label>
+ <p class=muted>Сверьте имена, числа и смысл. Обратный перевод можно сделать из сохранённой копии.</p>
+ <button class=primary id=trSave disabled>Сохранить отдельной книгой</button></div>`);
+ const book=cur,original=book.body,src=$('trFrom'),dst=$('trTo'),start=$('trStart'),swap=$('trSwap'),result=$('trResult'),info=$('trInfo'),keep=$('trSave'),input=$('trOriginal');
+ input.value=original;
+ const fallback='Автоперевод для этой пары здесь недоступен. Скопируйте текст и вставьте готовый перевод ниже. Внешнему переводчику передавайте только разрешённые материалы.';
+ const native=typeof window.Translator?.create==='function';
+ function refresh(){
+   start.textContent=prev&&src.value===from&&dst.value===to?'Перевести обратно':'Перевести';
+   start.disabled=!native||src.value===dst.value;
+   info.textContent=src.value===dst.value?'Выберите разные языки.':native?'Браузер переводит на устройстве. При первом запуске может потребоваться загрузка языковой модели.':fallback;
+   keep.disabled=!result.value.trim()||src.value===dst.value;
+ }
+ function changed(){
+  if(result.value.trim()&&!confirm('Очистить черновик перевода при смене языка?')){src.value=src.dataset.old;dst.value=dst.dataset.old;return}
+  result.value='';src.dataset.old=src.value;dst.dataset.old=dst.value;refresh()
+ }
+ src.onchange=dst.onchange=changed;swap.onclick=()=>{[src.value,dst.value]=[dst.value,src.value];changed()};changed();
+ result.oninput=()=>keep.disabled=!result.value.trim()||src.value===dst.value;
+ $('trCopy').onclick=async()=>{try{await navigator.clipboard.writeText(original);toast('Текст скопирован')}catch{input.focus();input.select();toast('Выделено. Нажмите «Копировать».')}};
+ start.onclick=async()=>{
+   if(result.value.trim()&&!confirm('Заменить черновик новым переводом?'))return;
+   const ctrl=trSession=new AbortController(),signal=ctrl.signal;
+   let engine;
+   src.disabled=dst.disabled=start.disabled=swap.disabled=keep.disabled=result.readOnly=true;
+   info.textContent='Подготовка языковой модели…';
+   try{
+    engine=await window.Translator.create({sourceLanguage:src.value,targetLanguage:dst.value,signal,monitor(m){m.addEventListener('downloadprogress',e=>{info.textContent='Загрузка модели · '+Math.round(e.loaded*100)+'%'})}});
+    const parts=original.split(/(\r\n|\r|\n)/),lines=parts.filter(s=>s.trim()).length;
+    let done=0;
+    for(let i=0;i<parts.length;i+=2){
+     const line=parts[i].trim();if(!line)continue;
+     info.textContent='Перевожу строку '+(++done)+' из '+lines;
+     const prefix=line.match(/^#{1,6}\s+/)?.[0]||'';
+     const chunks=line.slice(prefix.length).match(/.{1,900}(?:\s+|$)|.{1,900}/gu)||[];
+     const out=[];
+     for(const chunk of chunks){
+       if(signal.aborted)return;
+       const v=await engine.translate(chunk,{signal});
+       if(!v.trim())throw Error();
+       out.push(v.trim())
+     }
+     parts[i]=parts[i].replace(line,()=>prefix+out.join(' '));
+    }
+    if(!signal.aborted){result.value=parts.join('');info.textContent='Перевод готов. Проверьте текст ниже.';result.focus()}
+   }catch{if(!signal.aborted)info.textContent=fallback}
+   finally{engine?.destroy?.();if(!signal.aborted){trSession=null;src.disabled=dst.disabled=start.disabled=swap.disabled=result.readOnly=false;result.oninput()}}
+ };
+ keep.onclick=()=>{
+  if(cur!==book||book.body!==original||!result.value.trim()||src.value===dst.value)return;
+  const body=result.value;
+  const copy={title:(languages[dst.value]+' · '+title(book)).slice(0,150),author:book.author,body,original:body,translation:{from:src.value,to:dst.value}};
+  books.unshift(copy);save();closeBox();openAt(0);toast(saved?'Перевод добавлен в библиотеку':'Скачайте перевод до закрытия страницы')
+ };
+}
+
 sizeLabel();home()
 </script></body></html>
