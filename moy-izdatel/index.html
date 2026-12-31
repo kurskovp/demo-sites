@@ -206,7 +206,7 @@ function frontSpec(){
 let coverRun=0,frontData=null
 async function checkCover(){
  const run=++coverRun,btn=$('frontPDF'),info=$('preflight'),spec=frontSpec(),art=cur.art?.find(a=>!a.pos)
- btn.disabled=true;frontData=null
+ btn.disabled=true;$('wrapPDF').disabled=true;$('spreadInfo').textContent='';frontData=null
  if(!spec){info.textContent='Укажите формат, вылеты и разрешение.';return}
  if(!art){info.textContent='Сначала добавьте обложку в разделе 2.';return}
  try{
@@ -221,15 +221,57 @@ async function checkCover(){
  const {w,h,dpi}=spec,ppi=Math.floor(25.4*Math.min(img.width/w,img.height/h))
  const scale=Math.min(dpi/25.4,Math.sqrt(15000000/(w*h)),6000/h)
  frontData={...spec,img,scale}
+ const spine=+$('spine').value
+ if(spine>0&&$('spine').checkValidity()){
+  const full=2*(w-spec.bleed)+spine
+  $('wrapPDF').disabled=false
+  $('spreadInfo').textContent='С вылетами '+Number(full.toFixed(3))+' × '+h+' мм. Вывод до '+Math.floor(Math.min(dpi,25.4*Math.sqrt(15000000/(full*h)),152400/full)+.0001)+' ppi. Исходная детализация рисунка не увеличивается.'
+ }
  info.textContent=w+' × '+h+' мм с вылетами. '+ppi+' ppi при цели '+dpi+'. '+(ppi<dpi?'Нужен более крупный исходник. ':'')+(scale<dpi/25.4?'Разрешение ограничено для браузера. ':'')+'Проверьте кадрирование в PDF.'
  btn.disabled=false;btn.textContent=ppi<dpi||scale<dpi/25.4?'Скачать пробную обложку PDF':'Скачать лицевую сторону PDF'
  }catch{if(run===coverRun)info.textContent='Не удалось прочитать рисунок. Выберите другое изображение.'}
 }
-function printFront(){
+function printFront(wrap=false){
  if(!frontData)return
- const {w,h,bleed,img,scale}=frontData,c=document.createElement('canvas'),W=c.width=Math.round(w*scale),H=c.height=Math.round(h*scale),ctx=c.getContext('2d')
+ const {h,bleed,img,dpi}=frontData,side=frontData.w-2*bleed
+ const spine=wrap?Number($('spine').value):0
+ if(wrap&&(!spine||!$('spine').checkValidity()))return
+ const w=wrap?2*side+2*bleed+spine:frontData.w
+ const scale=Math.min(dpi/25.4,Math.sqrt(15000000/(w*h)),6000/h,6000/w)
+ const c=document.createElement('canvas'),total=c.width=Math.round(w*scale),H=c.height=Math.round(h*scale),ctx=c.getContext('2d')
+ const left=(side+bleed)*scale,right=wrap?left+spine*scale:0,W=total-right
+ ctx.fillStyle='#102f3c';ctx.fillRect(0,0,total,H)
+ if(wrap){
+  const center=(side/2+bleed)*scale
+  ctx.fillStyle='#1e4b54';ctx.fillRect(left,0,spine*scale,H)
+  ctx.fillStyle='#fff7e6';ctx.textAlign='center'
+  if(spine>=6){
+   ctx.save();ctx.translate(left+spine*scale/2,H/2);ctx.rotate(-Math.PI/2)
+   let text=[cur.author,title(cur)].filter(Boolean).join('   ·   '),n=Math.min(5.2,spine*.5)*scale
+   ctx.font='bold '+n+'px Georgia,serif';n*=Math.min(1,H*.78/ctx.measureText(text).width)
+   if(n>=2*scale){ctx.font='bold '+n+'px Georgia,serif';ctx.fillText(text,0,n*.34)}
+   ctx.restore()
+  }
+  const desc=$('backText').value.trim()||title(cur)
+  let n=scale*5,rows=[]
+  do{
+   rows=[];ctx.font=n+'px Georgia,serif'
+   let line=''
+   for(let word of desc.split(/\s+/)){
+    if(line&&ctx.measureText(line+' '+word).width>side*scale*.8){rows.push(line);line=''}
+    if(line)line+=' '
+    for(const ch of word){if(ctx.measureText(line+ch).width>side*scale*.8){rows.push(line);line=''}line+=ch}
+   }
+   if(line)rows.push(line)
+   if(rows.length*n*1.5<H*.62)break
+   n*=.9
+  }while(n>scale*2.7)
+  if(rows.length*n*1.5>=H*.62||n<=scale*2.7)return toast('Сократите текст на обороте')
+  rows.forEach((v,i)=>ctx.fillText(v,center,H*.45+(i-rows.length/2)*n*1.5))
+ }
+ ctx.save();ctx.translate(right,0);ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip()
  const z=Math.max(W/img.width,H/img.height)
- ctx.fillStyle='white';ctx.fillRect(0,0,W,H);ctx.drawImage(img,(W-img.width*z)/2,(H-img.height*z)/2,img.width*z,img.height*z)
+ ctx.drawImage(img,(W-img.width*z)/2,(H-img.height*z)/2,img.width*z,img.height*z)
  const safe=bleed*scale+W*.065
  let txt=[],fs=W*.064,y
  do{
@@ -247,7 +289,7 @@ function printFront(){
  }while(y>H*.33&&fs>W*.008)
  ctx.fillStyle='rgba(12,36,61,.84)';ctx.fillRect(0,0,W,y+W*.055);ctx.textAlign='center'
  for(let [line,top,font,bold] of txt){ctx.font=font;ctx.fillStyle=bold?'white':'#ffdda2';ctx.fillText(line,W/2,top)}
- c.toBlob(async jpg=>{
+ ctx.restore();c.toBlob(async jpg=>{
  if(!jpg)return toast('Не удалось создать PDF')
  const X=w*72/25.4,Y=h*72/25.4,B=bleed*72/25.4,stream='q '+X+' 0 0 '+Y+' 0 0 cm /Im Do Q\n'
  let parts=['%PDF-1.4\n'],offsets=[],length=9
@@ -255,10 +297,10 @@ function printFront(){
  add('<< /Type /Catalog /Pages 2 0 R >>')
  add('<< /Type /Pages /Count 1 /Kids [3 0 R] >>')
  add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${X} ${Y}] /BleedBox [0 0 ${X} ${Y}] /TrimBox [${B} ${B} ${X-B} ${Y-B}] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>`)
- add(`<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width ${W} /Height ${H} /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.size} >>\nstream\n`,jpg,'\nendstream')
+ add(`<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width ${total} /Height ${H} /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.size} >>\nstream\n`,jpg,'\nendstream')
  add('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream')
  parts.push('xref\n0 6\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+length+'\n%%EOF\n')
- localDownload(new Blob(parts,{type:'application/pdf'}),'Обложка.pdf')
+ localDownload(new Blob(parts,{type:'application/pdf'}),wrap?'Разворот.pdf':'Обложка.pdf')
  },'image/jpeg',.95)
 }
 
@@ -291,12 +333,12 @@ function stage(i,guide=false){
 function metadata(){Object.assign(cur,{title:$('nt').value,author:$('at').value,summary:$('summary').value});save();closeBox();edit()}
 function preset(){Object.assign(cur,{paper:'A5',face:'serif',margin:15,pt:12,leading:1.4});save();closeBox();toast('А5 · шрифт с засечками · поля 15 мм')}
 function pressOptions(spec){
- show('Параметры печати','<div class=stack><label>Формат<select id=paper><option>A5</option><option>A4</option><option>Телефон</option></select></label><label>Шрифт<select id=face><option value=serif>С засечками</option><option value=sans>Без засечек</option></select></label><label>Поля в мм<input id=mm type=number min=5 max=35></label><div class=fields><label>Кегль, пт<input type=number min=8 max=32 id=pt></label><label>Интервал<select id=leading><option>1.25</option><option>1.4</option><option>1.55</option><option>1.75</option></select></label></div><label>Требования типографии<textarea maxlength=900 id=spec placeholder="А5, вылеты 3 мм, 300 dpi"></textarea></label><p>Для лицевой стороны укажите, например, «148 × 210 мм, вылеты 3 мм, 300 dpi». Формат блока и поля выбираются отдельно.</p><div id=preflight role=status></div><button id=frontPDF disabled onclick="printFront()">Скачать PDF лицевой стороны</button><p>Без корешка и задней стороны. RGB. Рисунок подрезается по формату.</p>'+act('Сохранить параметры','setPress()')+'</div>')
- $('paper').value=cur.paper||'A5';$('face').value=cur.face||'serif';$('mm').value=cur.margin||15;$('spec').value=cur.spec||'';$('pt').value=cur.pt||12;$('leading').value=cur.leading||1.4;$('spec').oninput=checkCover;checkCover();if(spec)$('spec').focus()
+ show('Параметры печати','<div class=stack><label>Формат<select id=paper><option>A5</option><option>A4</option><option>Телефон</option></select></label><label>Шрифт<select id=face><option value=serif>С засечками</option><option value=sans>Без засечек</option></select></label><label>Поля в мм<input id=mm type=number min=5 max=35></label><div class=fields><label>Кегль, пт<input type=number min=8 max=32 id=pt></label><label>Интервал<select id=leading><option>1.25</option><option>1.4</option><option>1.55</option><option>1.75</option></select></label></div><label>Требования типографии<textarea maxlength=900 id=spec placeholder="А5, вылеты 3 мм, 300 dpi"></textarea></label><p>Для лицевой стороны укажите, например, «148 × 210 мм, вылеты 3 мм, 300 dpi». Формат блока и поля выбираются отдельно.</p><div id=preflight role=status></div><button id=frontPDF disabled onclick="printFront()">Скачать PDF лицевой стороны</button><p>Лицевая сторона и разворот для мягкой обложки в RGB. Рисунок подрезается по формату.</p><label>Толщина корешка от типографии, мм<input type=number min=0.1 max=90 step=0.1 id=spine placeholder="Уточните в типографии" oninput="checkCover()"></label><label>Текст на обороте<textarea id=backText maxlength=600 placeholder="Если оставить пустым, будет название"></textarea></label><p id=spreadInfo></p><button disabled id=wrapPDF onclick="printFront(true)">Скачать разворот обложки PDF</button><p>Проверьте размер, поля и текст перед печатью. Для корешка уже 6 мм надпись отключена.</p>'+act('Сохранить параметры','setPress()')+'</div>')
+ $('paper').value=cur.paper||'A5';$('face').value=cur.face||'serif';$('mm').value=cur.margin||15;$('spec').value=cur.spec||'';$('pt').value=cur.pt||12;$('leading').value=cur.leading||1.4;$('spine').value=cur.spine||'';$('backText').value=cur.backText??cur.summary?.slice(0,600)??'';$('spec').oninput=checkCover;checkCover();if(spec)$('spec').focus()
 }
 function setPress(){
  if(!$('pt').value||!$('pt').reportValidity()||!$('mm').value||!$('mm').reportValidity())return
- Object.assign(cur,{paper:$('paper').value,face:$('face').value,margin:Number($('mm').value),spec:$('spec').value,pt:+$('pt').value,leading:+$('leading').value});save();closeBox();toast('Параметры сохранены для этой книги')
+ Object.assign(cur,{paper:$('paper').value,face:$('face').value,margin:Number($('mm').value),spec:$('spec').value,spine:$('spine').value,backText:$('backText').value,pt:+$('pt').value,leading:+$('leading').value});save();closeBox();toast('Параметры сохранены для этой книги')
 }
 function pageStyle(){
  let size=cur.paper==='A4'?'A4':cur.paper==='Телефон'?'148mm 265mm':'A5'
